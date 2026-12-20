@@ -15,7 +15,7 @@ ALLOWED = {
 }
 
 SIZE_RE = re.compile(r"(?:sw|w|h)\d+dp")
-PLACEHOLDER_RE = re.compile(r"%(\d+\$)?[-+ #0]*\d*(?:\.\d+)?([a-zA-Z%])")
+PLACEHOLDER_RE = re.compile(r"%(\d+\$)?[-+#0,]*\d*(?:\.\d+)?([a-zA-Z])")
 
 
 def report(message):
@@ -73,10 +73,8 @@ def check_keys():
 def placeholders(text):
     result = set()
     auto = 1
-    for match in PLACEHOLDER_RE.finditer(text):
+    for match in PLACEHOLDER_RE.finditer(text.replace("%%", "")):
         index, conversion = match.group(1), match.group(2)
-        if conversion == "%":
-            continue
         if index:
             result.add((index[:-1], conversion))
         else:
