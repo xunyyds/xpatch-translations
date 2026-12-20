@@ -1,0 +1,35 @@
+name: translations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: translations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  translation-gate:
+    name: Translation gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 1/4 XML parse
+        run: python3 tools/check_i18n.py xml
+
+      - name: 2/4 key subset
+        run: python3 tools/check_i18n.py keys
+
+      - name: 3/4 placeholder parity
+        run: python3 tools/check_i18n.py placeholders
+
+      - name: 4/4 locale directory whitelist
+        run: python3 tools/check_i18n.py dirs
